@@ -1,0 +1,15 @@
+version: v2
+modules:
+  # 本仓库自己的 proto 根目录（对应 import 路径的起点）
+  - path: proto
+deps:
+  # google.api.http 等注解所在的公共 proto（grpc-gateway / OpenAPI 用）
+  - buf.build/googleapis/googleapis
+  # buf.validate 字段校验规则（Protovalidate 用）
+  - buf.build/bufbuild/protovalidate
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - FILE

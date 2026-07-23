@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package ecosystem.v1;
+
+option go_package = "github.com/chaleaoch/grpc_ecosystem/gen/ecosystem/v1;ecosystemv1";
+
+import "google/api/annotations.proto";
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+// EcoService：生态能力演示用的业务服务（尽量小，重点在周边接线）。
+service EcoService {
+  rpc Echo(EchoRequest) returns (EchoResponse) {
+    option (google.api.http) = {
+      post: "/v1/echo"
+      body: "*"
+    };
+  }
+
+  rpc GetItem(GetItemRequest) returns (Item) {
+    option (google.api.http) = {
+      get: "/v1/items/{id}"
+    };
+  }
+
+  rpc CreateItem(CreateItemRequest) returns (Item) {
+    option (google.api.http) = {
+      post: "/v1/items"
+      body: "*"
+    };
+  }
+
+  rpc ServerStream(StreamRequest) returns (stream StreamChunk);
+  rpc ClientStream(stream StreamChunk) returns (StreamSummary);
+  rpc BidiChat(stream ChatMessage) returns (stream ChatMessage);
+}
+
+message EchoRequest {
+  string message = 1 [(buf.validate.field).string = {min_len: 1, max_len: 256}];
+  // 设为 true 时返回 UNAVAILABLE，配合客户端 retry / 压测。
+  bool fail = 2;
+}
+
+message EchoResponse {
+  string message = 1;
+  string instance_id = 2;
+  google.protobuf.Timestamp at = 3;
+}
+
+message GetItemRequest {
+  string id = 1 [(buf.validate.field).string = {min_len: 1, max_len: 64}];
+}
+
+message CreateItemRequest {
+  string name = 1 [(buf.validate.field).string = {min_len: 1, max_len: 128}];
+  int32 quantity = 2 [(buf.validate.field).int32 = {gte: 0, lte: 10000}];
+}
+
+message Item {
+  string id = 1;
+  string name = 2;
+  int32 quantity = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message StreamRequest {
+  int32 count = 1 [(buf.validate.field).int32 = {gte: 1, lte: 20}];
+}
+
+message StreamChunk {
+  int32 seq = 1;
+  string payload = 2;
+}
+
+message StreamSummary {
+  int32 received = 1;
+}
+
+message ChatMessage {
+  string from = 1;
+  string text = 2;
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <title>gRPC-Web via Envoy</title>
+  <style>
+    body { font-family: ui-sans-serif, system-ui; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    code { background: #f4f4f4; padding: 0.1rem 0.3rem; }
+    pre { background: #111; color: #eee; padding: 1rem; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>gRPC-Web 浏览器入口</h1>
+  <p>浏览器不能直连原生 gRPC。本页说明如何经 <code>Envoy :8081</code> 调 <code>EcoService/Echo</code>。</p>
+  <ol>
+    <li><code>make run-server</code></li>
+    <li><code>make envoy-up</code></li>
+    <li>用任意 gRPC-Web 客户端（或 grpcurl 的 web 代理）打 <code>http://127.0.0.1:8081</code></li>
+  </ol>
+  <p>最小探测（需本机有 <code>grpc-web</code> 工具或浏览器 SDK）。也可用 gateway 的纯 HTTP：</p>
+  <pre>curl -s http://127.0.0.1:8080/v1/echo \
+  -H 'content-type: application/json' \
+  -d '{"message":"from-browser-stack"}'</pre>
+  <p>Authorization: <code>Bearer eco-secret</code>（Envoy 会原样转发）。</p>
+</body>
+</html>
